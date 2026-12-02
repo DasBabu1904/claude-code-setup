@@ -182,32 +182,33 @@ An approval comment should summarize:
 
 Approval should be conditional when deployment configuration or coordinated PRs are required.
 
-## 13. Push rebased branches safely
+## 13. Absolute Rule: No Agent Commits or Pushes (User Commits and Pushes Only)
 
-After the changes are committed and verified, update the remote branch with:
+- Rebase, conflict resolution, diagnostics, and working-tree preparation commands **are allowed**.
+- The assistant must **NEVER** execute `git commit` or `git push`.
+- The user is the sole authority who commits changes and pushes branches.
+- When working on code or rebasing:
+  1. The assistant prepares, edits, and validates the working tree and rebase state.
+  2. The assistant summarizes the changes and shows the diff.
+  3. The assistant **provides the exact `git commit` and `git push` commands for the user to execute**. Never run `git commit` or `git push` directly.
+
+## 14. Push Rebased Branches Safely (Instructions for User)
+
+When providing push commands for the user to execute:
 
 ```bash
 git push --force-with-lease origin <feature-branch>
 ```
 
-Use `--force-with-lease`, never plain `--force`, because it refuses to overwrite unexpected remote updates.
+Always provide `--force-with-lease`, never plain `--force`, because it refuses to overwrite unexpected remote updates.
 
-Before pushing, verify:
+Before providing the push command to the user, verify and report:
 
 ```bash
 git status
 git log --oneline --decorate -5
 git diff --check
 ```
-
-## 14. Do not commit without approval
-
-Keep changes uncommitted until the user explicitly authorizes the commit. Before committing, summarize:
-
-- Files to be committed.
-- Functional and security impact.
-- Validation results.
-- Proposed Conventional Commit message.
 
 Suggested commit prefixes:
 

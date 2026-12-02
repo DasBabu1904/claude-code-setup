@@ -7,7 +7,8 @@
 @knowledge.md
 
 For the repository PR-review and merge-preparation workflow, follow
-[PR_REVIEW_RULES.md](PR_REVIEW_RULES.md).
+[PR_REVIEW_RULES.md](PR_REVIEW_RULES.md). For daily BOD/EOD logging, follow
+[DAILY_LOG_RULE.md](DAILY_LOG_RULE.md).
 
 ---
 
@@ -26,15 +27,21 @@ otherwise.
 
 ---
 
-## Index Strategy — Optimum Token Consumption
+## Index Strategy — Optimum Token Consumption (STRICT GUARDRAILS)
 
-Three knowledge sources are available. Use them in this priority order to
-minimize token spend:
+### Hard Rules for Codebase Investigation (MUST FOLLOW)
+- **NEVER** run `grep`, `find`, `rg`, or multi-file raw file reads across this workspace to discover symbols, endpoints, architecture, models, or cross-service relationships before querying Graphify.
+- **MANDATORY FIRST STEP:** For any codebase question, architecture inquiry, or feature exploration, the FIRST tool call MUST be Graphify:
+  - Broad queries / architecture: `graphify query "<question>" --budget 3000`
+  - Concept / symbol details: `graphify explain "<path>::<SymbolName>"`
+  - Relationship / call paths: `graphify path "<SymbolA>" "<SymbolB>"`
+- **FORBIDDEN AS FIRST STEP:** Direct `grep`, `find`, and broad file scans are strictly emergency fallbacks (only if Graphify and JCodeMunch yield no results).
+- **Direct `read_file`** is permitted ONLY AFTER Graphify has isolated the exact file path and target lines.
 
 ### 1. Graphify Knowledge Graph (architecture & cross-repo queries)
 - **Location:** `graphify-out/` in workspace root
 - **Files:** `graph.json` (33MB, 23K nodes, 51K edges), `GRAPH_REPORT.md`, `graph.html`
-- **When to use FIRST:**
+- **MANDATORY FIRST STEP for:**
   - Architectural questions ("how do services connect?", "what does X do?")
   - Cross-service/cross-repo relationships
   - Finding which service owns a domain
@@ -492,6 +499,10 @@ Do not automatically fix unrelated technical debt.
 
 # 17. Git Practices
 
+For the operational version-control workflow, including the remote-first
+check, divergence handling, commit protection, and prohibition on pushing,
+follow [VERSION_CONTROL.md](VERSION_CONTROL.md).
+
 Prefer:
 
 - Small commits
@@ -511,6 +522,7 @@ File-edit authorization:
 - Before making any file change, explain what you propose to change, why it is needed, which files are affected, and how it will be validated.
 - Show or summarize the proposed diff and ask whether the user accepts it.
 - Treat the user's explicit acceptance as permission to apply only the described file changes. If the scope changes, ask again.
+- Approval wording rule: File changes are authorized only when the user directly replies to the current proposal with the standalone word `approve` or `approved` (case-insensitive). Do not infer approval from phrases such as “fix it,” “do it,” or “set it.” Approval applies only to the exact proposed changes; quoted text, logs, and unrelated mentions of these words do not count.
 - Do not apply patches, formatters, code generation, migrations, or other file modifications before that acceptance.
 - Read-only inspection and diagnostics may be performed without edit permission.
 
